@@ -14,6 +14,15 @@ Target user: Claude Code Pro/Max subscribers — devs who feel vaguely guilty
 their $100–200/mo plan sits idle. They already follow AI-dev accounts and lurk
 r/ClaudeAI. Highly reachable, highly online.
 
+## Launch status (live)
+
+- ✅ **GitHub:** https://github.com/social-script/stagnant-code (public)
+- ✅ **Landing page:** https://web-seven-bay-40.vercel.app (Vercel prod)
+- ✅ **Status-line widget** + **macOS menu-bar app** built and working
+- ⬜ **npm publish** — needs `npm login` (see step 0.1)
+- ⬜ **Formspree id** in `web/index.html`, then redeploy
+- ⬜ Point a real domain at the Vercel deployment
+
 ## 0. Ship it (one-time, ~30 min)
 
 1. **Publish to npm** so `npx stagnant-code` works for everyone:
