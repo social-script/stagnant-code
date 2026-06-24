@@ -11,20 +11,23 @@ Usage dashboards make you feel productive ("look how much you used!"). Stagnant
 Code does the opposite — it shows you the gap between what you paid for and what
 you actually pulled out of it.
 
+It reports per period — the way Claude's limits actually reset: a monthly
+indicator, weekly, and rolling 5-hour windows. Everything is in tokens.
+
 ```
-  ▌ STAGNANT CODE  — the part of your plan that never shipped
+  ▌ STAGNANT CODE  — how much of your plan you're leaving idle, in tokens
 
-  ███████████████████░░░░░░░░░  68% of your plan sat idle
+  THIS MONTH      ████████████████████░░  93% stagnant
+                  used 14.2M · capacity 194.0M · idle windows 68/112
 
-  147 of 215 refresh windows went unopened. Your plan refilled every 5h,
-  around the clock — you showed up for 68 of them.
+  THIS WEEK       ██████████████████░░░░  82% stagnant
+                  used 3.4M · capacity 19.5M · idle windows 4/11
 
-  AT YOUR OWN PROVEN PEAK
-  your best 5h window produced 1.7M tokens of work.
-  if every refresh ran that hot, your plan had room for 372.1M.
-  you produced 18.2M  ·  stagnant 353.9M
+  THIS 5H WINDOW  ████████████████████░░  92% unused  (136K / 1.7M)
 
-  ≈ 167 of your best coding days of capacity, left stagnant.
+  BY MONTH        used      capacity   stagnant
+  May 2026         5.8M     180.2M     97%
+  Jun 2026        14.2M     194.0M     93%  ← now
 ```
 
 ## Quick start
@@ -57,7 +60,7 @@ That adds one line to `~/.claude/settings.json` (backing up whatever was there),
 and from then on every session shows:
 
 ```
-▌ █████░░░ 68/100 stagnant · 148 idle windows · ~168d wasted
+▌ ███████░ 93/100 stagnant · 68 idle windows · 179.8M idle
 ```
 
 It's cached (recomputed at most every 10 minutes), so it's safe to render
@@ -66,24 +69,24 @@ constantly — a warm render is ~50ms. To remove it, restore
 
 ## How it measures stagnation (and why it's honest)
 
-Anthropic doesn't publish hard token limits, so we refuse to invent them. The
-default report is built entirely from numbers we can *prove* from your own data:
+Everything is reported **per period** — this month, this week, and rolling
+5-hour windows — and **in tokens**, never fuzzy derived units.
 
-1. **Idle refresh windows** — your plan resets every 5 hours, 24/7. We count how
-   many of those windows since you started you never opened at all. This is the
-   headline, and it's incontestable.
+Anthropic doesn't publish hard token limits, so we refuse to invent them.
+Capacity for a period is computed from numbers we can *prove* from your data:
 
-2. **Peak-relative capacity** — your single best 5-hour window proves what you
-   and your plan are capable of together. If every refresh ran at *your own*
-   proven peak, that's the capacity you were paying for. The shortfall against
-   your own ceiling is what went stagnant. No vendor numbers — just you vs. your
-   best self.
+1. **Peak-relative capacity** — your single best 5-hour window proves what you
+   and your plan are capable of together. A period's capacity is that proven
+   peak × the number of 5-hour windows the period offered (your plan refreshes
+   24/7). The shortfall against your own ceiling is what went stagnant — no
+   vendor numbers, just you vs. your best self.
 
-3. **Your velocity** — waste is translated into *your* units: "≈ N of your best
-   coding days," using the median output of a day you actually worked.
+2. **Idle windows** — alongside the token figure, each period shows how many of
+   its 5-hour refresh windows you never opened at all. Incontestable.
 
-The optional `--plan` overlay compares against rough plan-ceiling *estimates*,
-always clearly labelled as estimates and calibratable with `--weekly`.
+The optional `--plan` overlay compares the current month and week against rough
+plan-ceiling *estimates*, always labelled as estimates and calibratable with
+`--weekly`.
 
 ## Roadmap
 

@@ -35,20 +35,31 @@ export function renderStatusline(snap, { color = true } = {}) {
     c(A.dim, "·"),
     c(A.gray, snap.idle + " idle windows"),
   ];
-  if (snap.wastedDays >= 1) {
-    parts.push(c(A.dim, "·"), c(A.gray, "~" + Math.round(snap.wastedDays) + "d wasted"));
+  if (snap.stagnantTokens) {
+    parts.push(c(A.dim, "·"), c(A.gray, snap.stagnantTokens + " idle"));
   }
   return parts.join(" ");
 }
 
+function fmtTok(n) {
+  n = Math.round(n);
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(0) + "K";
+  return String(n);
+}
+
 // Distil a full stagnation result down to the small object we cache + render.
+// The status-line indicator tracks the CURRENT MONTH (in tokens).
 export function toSnap(s) {
   if (s.empty) return { empty: true };
+  const m = s.current.month;
   return {
     empty: false,
-    score: s.score,
-    idle: s.windows.idle,
-    possible: s.windows.possible,
-    wastedDays: s.peak.wastedAsPeakDays,
+    score: s.score, // = this month's stagnation %
+    period: m.key,
+    idle: m.idleWindows,
+    possible: m.possibleWindows,
+    stagnantTokens: fmtTok(m.stagnant),
   };
 }

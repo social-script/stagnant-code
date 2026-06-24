@@ -13,10 +13,11 @@ let CACHE = NSHomeDirectory() + "/.stagnant-cache.json"
 let REFRESH_SECONDS: TimeInterval = 300
 
 struct Snap {
-    var score: Int
-    var idle: Int
+    var score: Int        // this month's stagnation %
+    var idle: Int         // idle 5h windows this month
     var possible: Int
-    var wastedDays: Double
+    var stagnantTokens: String
+    var period: String
 }
 
 func severityColor(_ score: Int) -> NSColor {
@@ -63,7 +64,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             score: score,
             idle: obj["idle"] as? Int ?? 0,
             possible: obj["possible"] as? Int ?? 0,
-            wastedDays: obj["wastedDays"] as? Double ?? 0
+            stagnantTokens: obj["stagnantTokens"] as? String ?? "",
+            period: obj["period"] as? String ?? ""
         )
     }
 
@@ -78,11 +80,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             )
             button.attributedTitle = title
 
-            addHeader(menu, "Stagnation Score: \(s.score)/100")
+            addHeader(menu, "Stagnation Score: \(s.score)/100  (\(s.period))")
+            addInfo(menu, "\(s.stagnantTokens) tokens idle this month")
             addInfo(menu, "\(s.idle) of \(s.possible) refresh windows idle")
-            if s.wastedDays >= 1 {
-                addInfo(menu, "≈ \(Int(s.wastedDays.rounded())) of your best days wasted")
-            }
         } else {
             button.title = "▌ —"
             addHeader(menu, "Stagnant Code")
