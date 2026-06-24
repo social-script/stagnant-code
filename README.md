@@ -38,10 +38,31 @@ Nothing leaves your machine — it reads your local transcripts in
 
 ```bash
 stagnant                       # honest, self-referential report (default)
+stagnant --share               # shareable Stagnation Score card + ready-to-post text
 stagnant --plan max20          # overlay an estimated plan ceiling
 stagnant --weekly 60000000     # calibrate against your real weekly ceiling
 stagnant --json                # raw numbers for dashboards
 ```
+
+## Live status-line widget
+
+Put your Stagnation Score in front of you while you code — right in the Claude
+Code status line:
+
+```bash
+stagnant install-statusline
+```
+
+That adds one line to `~/.claude/settings.json` (backing up whatever was there),
+and from then on every session shows:
+
+```
+▌ █████░░░ 68/100 stagnant · 148 idle windows · ~168d wasted
+```
+
+It's cached (recomputed at most every 10 minutes), so it's safe to render
+constantly — a warm render is ~50ms. To remove it, restore
+`settings.json.bak` or delete the `statusLine` key.
 
 ## How it measures stagnation (and why it's honest)
 
@@ -67,7 +88,8 @@ always clearly labelled as estimates and calibratable with `--weekly`.
 ## Roadmap
 
 - [x] Claude Code (local transcript scan)
-- [ ] `--watch` live indicator + macOS menu-bar / status-line widget
+- [x] Live status-line widget (`stagnant install-statusline`)
+- [ ] macOS menu-bar app
 - [ ] Weekly "stagnation report" digest
 - [ ] Calibration mode (learns your real ceiling by watching when you hit limits)
 - [ ] Other subscriptions: Cursor, GitHub Copilot, ChatGPT/Codex, Gemini —
