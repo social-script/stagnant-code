@@ -30,13 +30,13 @@
     "tokens",
     "developer-tools"
   ],
-  "homepage": "https://github.com/socialscript/stagnant-code",
+  "homepage": "https://github.com/social-script/stagnant-code",
   "repository": {
     "type": "git",
-    "url": "https://github.com/socialscript/stagnant-code.git"
+    "url": "https://github.com/social-script/stagnant-code.git"
   },
   "bugs": {
-    "url": "https://github.com/socialscript/stagnant-code/issues"
+    "url": "https://github.com/social-script/stagnant-code/issues"
   },
   "author": "Social Script",
   "license": "MIT"
