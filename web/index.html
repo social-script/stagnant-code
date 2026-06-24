@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Stagnant Code — see what your Claude Code plan is wasting</title>
+<meta name="description" content="Every tool shows what you used. Stagnant Code shows what you wasted — the idle, unused part of your Claude Code subscription. Run it in one line." />
+<meta property="og:title" content="Stagnant Code" />
+<meta property="og:description" content="Every tool shows what you used. This shows what you wasted." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230b0d10'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='%23ffb454' font-family='monospace'>%E2%96%8C</text></svg>" />
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#111418; --ink:#e7e3d8; --dim:#8a8f98;
+    --amber:#ffb454; --red:#ff6b6b; --green:#7ee787; --line:#23272e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    line-height:1.55;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px}
+  section{padding:80px 0;border-bottom:1px solid var(--line)}
+  h1{font-size:clamp(34px,6vw,60px);line-height:1.05;letter-spacing:-1px;font-weight:800}
+  h2{font-size:clamp(22px,3.5vw,30px);letter-spacing:-.5px;margin-bottom:20px}
+  p{color:var(--dim);font-size:17px;max-width:62ch}
+  .accent{color:var(--amber)}
+  .red{color:var(--red)} .green{color:var(--green)}
+  .big{color:var(--ink)}
+
+  /* hero */
+  .hero{padding:96px 0 72px}
+  .kicker{color:var(--dim);font-size:14px;letter-spacing:1px;text-transform:uppercase;margin-bottom:22px}
+  .hero p.lead{font-size:20px;color:var(--ink);margin:24px 0 0;max-width:60ch}
+  .hero p.lead b{color:var(--amber);font-weight:700}
+
+  /* cmd box */
+  .cmd{display:flex;align-items:center;gap:14px;background:var(--panel);
+    border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-top:32px;max-width:520px}
+  .cmd code{font-size:17px;color:var(--green);flex:1}
+  .cmd .prompt{color:var(--dim)}
+  .cmd button{background:#1b1f25;color:var(--ink);border:1px solid var(--line);
+    border-radius:7px;padding:8px 14px;font-family:inherit;font-size:13px;cursor:pointer}
+  .cmd button:hover{border-color:var(--amber);color:var(--amber)}
+  .sub{color:var(--dim);font-size:13px;margin-top:12px}
+
+  /* terminal card */
+  .term{background:#070809;border:1px solid var(--line);border-radius:12px;
+    overflow:hidden;margin-top:40px;box-shadow:0 30px 80px -40px #000}
+  .term .bar{display:flex;gap:7px;padding:13px 16px;background:#0e1115;border-bottom:1px solid var(--line)}
+  .dot{width:11px;height:11px;border-radius:50%}
+  .dot.r{background:#ff5f56}.dot.y{background:#ffbd2e}.dot.g{background:#27c93f}
+  .term pre{padding:22px;font-size:13.5px;line-height:1.5;overflow-x:auto;color:var(--ink)}
+  .term .lbl{color:var(--dim)}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:8px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px}
+  .card h3{font-size:16px;margin-bottom:8px;color:var(--ink)}
+  .card p{font-size:14.5px}
+
+  .roadmap li{list-style:none;color:var(--dim);padding:9px 0;font-size:15px;border-bottom:1px solid var(--line)}
+  .roadmap li b{color:var(--ink)}
+  .tag{color:var(--green);font-size:12px;border:1px solid var(--line);border-radius:5px;padding:2px 7px;margin-right:10px}
+  .tag.soon{color:var(--amber)}
+
+  form{display:flex;gap:10px;margin-top:24px;max-width:480px;flex-wrap:wrap}
+  input[type=email]{flex:1;min-width:220px;background:var(--panel);border:1px solid var(--line);
+    color:var(--ink);border-radius:8px;padding:14px 16px;font-family:inherit;font-size:15px}
+  input[type=email]:focus{outline:none;border-color:var(--amber)}
+  .btn{background:var(--amber);color:#0b0d10;border:none;border-radius:8px;padding:14px 22px;
+    font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
+  .btn:hover{filter:brightness(1.08)}
+  footer{padding:48px 0;color:var(--dim);font-size:13px}
+  footer a{color:var(--amber);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero" style="border-bottom:none">
+    <div class="kicker">Stagnant Code</div>
+    <h1>You're paying for code<br>you never <span class="accent">pull out</span>.</h1>
+    <p class="lead">Your Claude Code plan refills every five hours, around the clock — whether you use it or not. Most of it quietly evaporates. <b>Stagnant Code is the only tool that shows you how much.</b></p>
+
+    <div class="cmd">
+      <span class="prompt">$</span>
+      <code id="cmd">npx stagnant-code</code>
+      <button onclick="copyCmd()" id="copybtn">copy</button>
+    </div>
+    <div class="sub">Runs locally. Reads your own transcripts. Nothing leaves your machine. Node 18+.</div>
+
+    <div class="term">
+      <div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+<pre>  <span class="lbl">▌ STAGNANT CODE</span> — the part of your plan that never shipped
+
+  <span class="red">███████████████░░░░░░░</span>  <span class="red">68% of your plan sat idle</span>   Stagnation Score <span class="red">68/100</span>
+
+  <b>147 of 215 refresh windows went unopened.</b>
+  Your plan refilled every 5h, around the clock — you showed up for 68.
+
+  <span class="lbl">AT YOUR OWN PROVEN PEAK</span>
+  your best 5h window produced 1.7M tokens of work.
+  if every refresh ran that hot, your plan had room for 372.1M.
+  you produced <span class="green">18.2M</span>  ·  stagnant <span class="red">353.9M</span>
+
+  <span style="color:#6cb6ff">≈ 167 of your best coding days of capacity, left stagnant.</span></pre>
+    </div>
+  </section>
+
+  <!-- THE FLIP -->
+  <section>
+    <h2>Usage dashboards lie by omission.</h2>
+    <p>They show a number going up and call it productivity. But a flat monthly subscription isn't pay-as-you-go — it's <span class="big">capacity you already bought</span>. The real question isn't "how much did I use?" It's "how much did I leave on the table?"</p>
+    <div class="grid" style="margin-top:34px">
+      <div class="card"><h3>Every other tool</h3><p>"You used 18M tokens this month." ✓ Feels productive. Tells you nothing about what you wasted.</p></div>
+      <div class="card"><h3 class="accent">Stagnant Code</h3><p>"68% of your plan sat idle — ≈167 of your best coding days of capacity, gone." The number that actually changes behavior.</p></div>
+    </div>
+  </section>
+
+  <!-- HONEST -->
+  <section>
+    <h2>Numbers we can actually prove.</h2>
+    <p>Anthropic doesn't publish hard limits, so we refuse to invent them. The whole report is built from facts in your own data:</p>
+    <div class="grid" style="margin-top:30px">
+      <div class="card"><h3>Idle refresh windows</h3><p>Your plan resets every 5 hours, 24/7. We count how many of those windows you never opened. Incontestable.</p></div>
+      <div class="card"><h3>Your own proven peak</h3><p>Your best 5-hour window proves what you and your plan can do together. The shortfall against <i>your own</i> ceiling is what went stagnant — no vendor numbers required.</p></div>
+    </div>
+  </section>
+
+  <!-- SHARE -->
+  <section>
+    <h2>One command. One number. Built to share.</h2>
+    <p><span class="green">npx stagnant-code --share</span> prints a clean score card and a ready-to-paste post. Find out if your Stagnation Score is better — or embarrassingly worse — than your team's.</p>
+  </section>
+
+  <!-- ROADMAP / WAITLIST -->
+  <section>
+    <h2>Soon: every subscription you under-use.</h2>
+    <p>Most software tells you how much you've used. Almost nothing tells you how much you've wasted. Stagnant Code is that missing indicator — starting with Claude Code.</p>
+    <ul class="roadmap" style="margin-top:28px">
+      <li><span class="tag">live</span><b>Claude Code</b> — local CLI</li>
+      <li><span class="tag soon">soon</span><b>Live menu-bar widget</b> — your Stagnation Score, always visible</li>
+      <li><span class="tag soon">soon</span><b>Weekly digest</b> — what you wasted, emailed every Monday</li>
+      <li><span class="tag soon">next</span><b>Cursor · Copilot · ChatGPT · Gemini</b> — one dashboard for all of it</li>
+    </ul>
+
+    <h2 style="margin-top:56px">Get the widget + the other integrations first.</h2>
+    <!-- TODO: replace action with your Formspree form id (formspree.io) before deploy -->
+    <form action="https://formspree.io/f/REPLACE_ME" method="POST">
+      <input type="email" name="email" placeholder="you@company.com" required />
+      <button class="btn" type="submit">Join the waitlist</button>
+    </form>
+    <div class="sub">No spam. Just a heads-up when the widget and new integrations ship.</div>
+  </section>
+
+  <footer>
+    <div>Stagnant Code · made by <a href="https://socialscript.in">Social Script</a> · MIT licensed</div>
+  </footer>
+</div>
+
+<script>
+function copyCmd(){
+  navigator.clipboard.writeText('npx stagnant-code').then(()=>{
+    var b=document.getElementById('copybtn');b.textContent='copied ✓';
+    setTimeout(()=>b.textContent='copy',1600);
+  });
+}
+</script>
+</body>
+</html>

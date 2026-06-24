@@ -1,0 +1,43 @@
+{
+  "name": "stagnant-code",
+  "version": "0.1.0",
+  "description": "See how much of your Claude Code subscription you left on the table. The unused, the idle, the stagnant. Every other tool shows what you spent — this shows what you wasted.",
+  "type": "module",
+  "bin": {
+    "stagnant": "src/index.js",
+    "stagnant-code": "src/index.js"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "keywords": [
+    "claude-code",
+    "claude",
+    "anthropic",
+    "usage",
+    "subscription",
+    "cli",
+    "stagnant",
+    "stagnation",
+    "tokens",
+    "developer-tools"
+  ],
+  "homepage": "https://github.com/socialscript/stagnant-code",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/socialscript/stagnant-code.git"
+  },
+  "bugs": {
+    "url": "https://github.com/socialscript/stagnant-code/issues"
+  },
+  "author": "Social Script",
+  "license": "MIT"
+}
