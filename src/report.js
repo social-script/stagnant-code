@@ -38,24 +38,36 @@ function monthName(key) {
 
 function gauge(label, p) {
   const s = sev(p.stagnationPct);
-  const pct = (p.stagnationPct * 100).toFixed(0);
   return [
-    "  " + c(C.bold, label.padEnd(16)) + bar(p.stagnationPct) + "  " + c(C.bold + s, pct + "% stagnant"),
-    "  " +
-      " ".repeat(16) +
-      c(C.gray, "used ") +
-      c(C.green, fmtTok(p.used)) +
-      c(C.gray, " · capacity ") +
-      fmtTok(p.capacity) +
-      c(C.gray, " · idle windows ") +
-      c(s, p.idleWindows + "/" + p.possibleWindows),
+    "  " + c(C.bold, label.padEnd(16)) + bar(p.stagnationPct) + "  " +
+      c(C.bold + s, (p.stagnationPct * 100).toFixed(0) + "% stagnant"),
+    "  " + " ".repeat(16) +
+      c(C.gray, "used ") + c(C.green, fmtTok(p.used)) +
+      c(C.gray, " · plan ") + fmtTok(p.capacity) +
+      c(C.gray, " · stagnant ") + c(s, fmtTok(p.stagnant)),
   ];
+}
+
+function periodRows(periods, label, fmtKey) {
+  const L = [c(C.dim, "  " + label.padEnd(14) + " used       plan      stagnant")];
+  for (const p of periods) {
+    const ps = sev(p.stagnationPct);
+    L.push(
+      "  " + fmtKey(p.key).padEnd(14) +
+        fmtTok(p.used).padStart(7) + "   " +
+        fmtTok(p.capacity).padStart(7) + "   " +
+        c(ps, ((p.stagnationPct * 100).toFixed(0) + "%").padStart(4)) +
+        c(ps, "  " + fmtTok(p.stagnant)) +
+        (p.isCurrent ? c(C.dim, " ← now") : "")
+    );
+  }
+  return L;
 }
 
 export function render(s) {
   const L = [];
   L.push("");
-  L.push(c(C.bold, "  ▌ STAGNANT CODE") + c(C.gray, "  — how much of your plan you're leaving idle, in tokens"));
+  L.push(c(C.bold, "  ▌ STAGNANT CODE") + c(C.gray, "  — tokens of your plan you're leaving unused"));
   L.push("");
 
   if (s.empty) {
@@ -68,13 +80,13 @@ export function render(s) {
   const w = s.current.week;
   const win = s.current.window;
 
-  // HEADLINE: this month + this week gauges (tokens).
-  L.push(...gauge("THIS MONTH", { ...m, label: m.key }));
+  // HEADLINE: this month + this week (tokens vs plan).
+  L.push(...gauge("THIS MONTH", m));
   L.push("");
   L.push(...gauge("THIS WEEK", w));
   L.push("");
 
-  // Current 5h window — the live gauge.
+  // Current 5h window — live gauge.
   const wsev = sev(win.stagnationPct);
   if (win.isOpen) {
     L.push(
@@ -84,39 +96,16 @@ export function render(s) {
     );
   } else {
     L.push(
-      "  " + c(C.bold, "THIS 5H WINDOW".padEnd(16)) + c(C.red, "████████████████████░░") + "  " +
-        c(C.bold + C.red, "idle now") +
-        c(C.gray, "  (no activity for " + win.minutesIdle + " min — a fresh window is going to waste)")
+      "  " + c(C.bold, "THIS 5H WINDOW".padEnd(16)) + c(C.red, "██████████████████████") + "  " +
+        c(C.bold + C.red, "100% unused") +
+        c(C.gray, "  (idle " + win.minutesIdle + " min — a fresh " + fmtTok(win.capacity) + " going to waste)")
     );
   }
   L.push("");
 
-  // BY MONTH.
-  L.push(c(C.dim, "  BY MONTH        used      capacity   stagnant"));
-  for (const p of s.months) {
-    const ps = sev(p.stagnationPct);
-    L.push(
-      "  " + monthName(p.key).padEnd(14) +
-        fmtTok(p.used).padStart(7) + "   " +
-        fmtTok(p.capacity).padStart(8) + "    " +
-        c(ps, ((p.stagnationPct * 100).toFixed(0) + "%").padStart(4)) +
-        (p.isCurrent ? c(C.dim, "  ← now") : "")
-    );
-  }
+  L.push(...periodRows(s.months, "BY MONTH", monthName));
   L.push("");
-
-  // BY WEEK (recent).
-  L.push(c(C.dim, "  BY WEEK         used      capacity   stagnant"));
-  for (const p of s.weeks.slice(-6)) {
-    const ps = sev(p.stagnationPct);
-    L.push(
-      "  " + p.key.padEnd(14) +
-        fmtTok(p.used).padStart(7) + "   " +
-        fmtTok(p.capacity).padStart(8) + "    " +
-        c(ps, ((p.stagnationPct * 100).toFixed(0) + "%").padStart(4)) +
-        (p.isCurrent ? c(C.dim, "  ← now") : "")
-    );
-  }
+  L.push(...periodRows(s.weeks.slice(-6), "BY WEEK", (k) => k));
   L.push("");
 
   // RECENT 5H WINDOWS.
@@ -125,29 +114,20 @@ export function render(s) {
     const ps = sev(r.stagnationPct);
     const when = r.start.toISOString().slice(5, 16).replace("T", " ");
     L.push(
-      "  " + when + "   " +
-        bar(1 - r.stagnationPct, 14) + "  " +
+      "  " + when + "   " + bar(1 - r.stagnationPct, 14) + "  " +
         fmtTok(r.output).padStart(7) + c(C.gray, " / " + fmtTok(r.capacity)) +
-        "   " + c(ps, ((r.stagnationPct * 100).toFixed(0) + "% idle"))
+        "   " + c(ps, ((r.stagnationPct * 100).toFixed(0) + "% unused"))
     );
   }
   L.push("");
-  L.push(
-    c(C.gray, "  capacity = your peak 5h window (") + fmtTok(s.peakWindow) +
-      c(C.gray, " tok) × windows the period offered.")
-  );
 
-  if (s.planOverlay) {
-    const o = s.planOverlay;
-    L.push("");
-    L.push(c(C.dim, "  PLAN OVERLAY — " + o.label + (o.estimated ? " (estimated ceiling)" : " (calibrated)")));
-    L.push(
-      "  this month vs est. " + fmtTok(o.month.cap) + ": " +
-        c(sev(o.month.stagnationPct), (o.month.stagnationPct * 100).toFixed(0) + "% stagnant") +
-        c(C.gray, "   ·   this week vs est. ") + fmtTok(o.week.cap) + ": " +
-        c(sev(o.week.stagnationPct), (o.week.stagnationPct * 100).toFixed(0) + "% stagnant")
-    );
-    if (o.estimated) L.push(c(C.dim, "  (estimate — calibrate with --weekly <tokens>)"));
+  // Plan basis + calibration.
+  L.push(
+    c(C.gray, "  plan: ") + c(C.bold, s.plan.label) +
+      c(C.gray, "  ·  ") + fmtTok(s.plan.weeklyOutputTokens) + c(C.gray, " output tok/week")
+  );
+  if (s.estimated) {
+    L.push(c(C.dim, "  ↑ estimated ceiling — set your real limit with  --weekly <tokens>  (or --plan pro|max5|max20)"));
   }
   L.push("");
   L.push(c(C.gray, "  share:  ") + c(C.cyan, "npx stagnant-code --share"));

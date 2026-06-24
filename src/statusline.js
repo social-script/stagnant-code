@@ -32,11 +32,9 @@ export function renderStatusline(snap, { color = true } = {}) {
     c(sc, miniBar(snap.score / 100)),
     c(sc, snap.score + "/100"),
     c(A.gray, "stagnant"),
-    c(A.dim, "·"),
-    c(A.gray, snap.idle + " idle windows"),
   ];
   if (snap.stagnantTokens) {
-    parts.push(c(A.dim, "·"), c(A.gray, snap.stagnantTokens + " idle"));
+    parts.push(c(A.dim, "·"), c(A.gray, snap.stagnantTokens + " unused this month"));
   }
   return parts.join(" ");
 }
@@ -58,8 +56,6 @@ export function toSnap(s) {
     empty: false,
     score: s.score, // = this month's stagnation %
     period: m.key,
-    idle: m.idleWindows,
-    possible: m.possibleWindows,
     stagnantTokens: fmtTok(m.stagnant),
   };
 }

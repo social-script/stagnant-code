@@ -12,22 +12,25 @@ Code does the opposite — it shows you the gap between what you paid for and wh
 you actually pulled out of it.
 
 It reports per period — the way Claude's limits actually reset: a monthly
-indicator, weekly, and rolling 5-hour windows. Everything is in tokens.
+indicator, weekly, and rolling 5-hour windows. Everything is **tokens used vs
+your plan's token allotment** — nothing else.
 
 ```
-  ▌ STAGNANT CODE  — how much of your plan you're leaving idle, in tokens
+  ▌ STAGNANT CODE  — tokens of your plan you're leaving unused
 
-  THIS MONTH      ████████████████████░░  93% stagnant
-                  used 14.2M · capacity 194.0M · idle windows 68/112
+  THIS MONTH      ███████████████████░░░  88% stagnant
+                  used 14.8M · plan 128.6M · stagnant 113.7M
 
-  THIS WEEK       ██████████████████░░░░  82% stagnant
-                  used 3.4M · capacity 19.5M · idle windows 4/11
+  THIS WEEK       ███████████████████░░░  86% stagnant
+                  used 4.1M · plan 30.0M · stagnant 25.9M
 
-  THIS 5H WINDOW  ████████████████████░░  92% unused  (136K / 1.7M)
+  THIS 5H WINDOW  ██░░░░░░░░░░░░░░░░░░░░  9% unused  (816K / 893K)
 
-  BY MONTH        used      capacity   stagnant
-  May 2026         5.8M     180.2M     97%
-  Jun 2026        14.2M     194.0M     93%  ← now
+  BY MONTH       used       plan      stagnant
+  May 2026         5.8M     93.0M    94%  87.1M
+  Jun 2026        14.8M    128.6M    88%  113.7M ← now
+
+  plan: Max 20x ($200/mo) · 30M output tok/week  (estimate — calibrate with --weekly)
 ```
 
 ## Quick start
@@ -60,7 +63,7 @@ That adds one line to `~/.claude/settings.json` (backing up whatever was there),
 and from then on every session shows:
 
 ```
-▌ ███████░ 93/100 stagnant · 68 idle windows · 179.8M idle
+▌ ███████░ 88/100 stagnant · 113.7M unused this month
 ```
 
 It's cached (recomputed at most every 10 minutes), so it's safe to render
@@ -70,23 +73,20 @@ constantly — a warm render is ~50ms. To remove it, restore
 ## How it measures stagnation (and why it's honest)
 
 Everything is reported **per period** — this month, this week, and rolling
-5-hour windows — and **in tokens**, never fuzzy derived units.
+5-hour windows — and as **tokens used vs your plan's token allotment**, nothing
+else.
 
-Anthropic doesn't publish hard token limits, so we refuse to invent them.
-Capacity for a period is computed from numbers we can *prove* from your data:
+For a period, **capacity = your plan's per-5h-window token budget × the number
+of 5-hour windows the period spans** (your plan refreshes 24/7). What you didn't
+use is what went stagnant.
 
-1. **Peak-relative capacity** — your single best 5-hour window proves what you
-   and your plan are capable of together. A period's capacity is that proven
-   peak × the number of 5-hour windows the period offered (your plan refreshes
-   24/7). The shortfall against your own ceiling is what went stagnant — no
-   vendor numbers, just you vs. your best self.
+Anthropic doesn't publish exact token ceilings, so the plan budgets are
+*estimates*. Set yours precisely:
 
-2. **Idle windows** — alongside the token figure, each period shows how many of
-   its 5-hour refresh windows you never opened at all. Incontestable.
-
-The optional `--plan` overlay compares the current month and week against rough
-plan-ceiling *estimates*, always labelled as estimates and calibratable with
-`--weekly`.
+```bash
+stagnant --plan max20            # pick your tier (pro | max5 | max20)
+stagnant --weekly 30000000       # or set your real weekly output-token ceiling
+```
 
 ## Roadmap
 
